@@ -1,0 +1,58 @@
+name: APK Derle
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Zip'i aç
+        run: |
+          mkdir -p src_zip
+          unzip -q -o ./*.zip -d src_zip
+          DIR=$(dirname "$(find src_zip -name build.mjs -not -path '*/node_modules/*' | head -n1)")
+          echo "PROJ=$PWD/$DIR" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Web uygulamasını derle
+        run: |
+          cd "$PROJ"
+          npm install
+          npm run build
+
+      - name: Android dosyalarını hazırla
+        run: |
+          cd "$PROJ"
+          A=android/app/src/main/assets
+          mkdir -p $A
+          cp -r apps/bolli-youtube/* $A/
+          rm $A/app-start.js $A/app-rest.js
+          sed -i 's|<meta charset="utf-8">|&\n<meta name="viewport" content="width=1280, user-scalable=no">|; s|^<script>document.write(.*app-start\.js.*$|<script src="app.js"></script>|' $A/index.html
+          cp build/android/native.js android/app/src/main/web/native.css $A/
+          cp build/android/home-job.js android/app/src/main/web/home-job.html $A/
+          sed -i 's|</head>|<link rel="stylesheet" href="native.css">\n&|; s|<script src="app.js"></script>|&\n<script src="native.js"></script>|' $A/index.html
+          grep -q 'native.js' $A/index.html
+
+      - name: APK derle
+        run: |
+          cd "$PROJ/android"
+          bash gradlew assembleDebug --no-daemon
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: bolli-youtube-apk
+          path: ${{ env.PROJ }}/android/app/build/outputs/apk/debug/*.apk
