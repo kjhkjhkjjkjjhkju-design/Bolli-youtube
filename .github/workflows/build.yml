@@ -49,10 +49,10 @@ jobs:
       - name: APK derle
         run: |
           cd "$PROJ/android"
-          bash gradlew assembleDebug --no-daemon
+          bash gradlew assembleRelease --no-daemon
 
       - name: APK'yı yükle
         uses: actions/upload-artifact@v4
         with:
           name: bolli-youtube-apk
-          path: ${{ env.PROJ }}/android/app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJ }}/android/app/build/outputs/apk/release/*.apk
