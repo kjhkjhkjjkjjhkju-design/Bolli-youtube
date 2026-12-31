@@ -39,7 +39,7 @@ jobs:
           A=android/app/src/main/assets
           mkdir -p $A
           cp -r apps/bolli-youtube/* $A/
-          rm $A/app-start.js $A/app-rest.js
+          rm -f $A/app-start.js $A/app-more.js $A/app-rest.js
           sed -i 's|<meta charset="utf-8">|&\n<meta name="viewport" content="width=1280, user-scalable=no">|; s|^<script>document.write(.*app-start\.js.*$|<script src="app.js"></script>|' $A/index.html
           cp build/android/native.js android/app/src/main/web/native.css $A/
           cp build/android/home-job.js android/app/src/main/web/home-job.html $A/
